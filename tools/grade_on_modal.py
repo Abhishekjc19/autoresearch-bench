@@ -293,15 +293,16 @@ def drive() -> list[dict]:
     for job, call in calls.items():
         name, repeat = job
         hosts = []
-        for _ in range(HOST_TRIES):
+        for attempt in range(HOST_TRIES):
             try:
+                if attempt:
+                    call = grade.spawn(*job)
                 result = unpack_result(call.get())
             except Exception as problem:  # one grade failing must not lose the others
                 result = {"submission": name, "repeat": repeat, "harness_error": repr(problem)}
             if "wrong_host" not in result:
                 break
             hosts.append(result["wrong_host"])
-            call = grade.spawn(*job)
         else:
             result = {
                 "submission": name,
