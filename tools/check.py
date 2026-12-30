@@ -27,6 +27,7 @@ from arx.task import load_task
 from ending import ending
 from instruction import agent_instruction
 from sync_benchmark import shared_files
+from task_selection import select_tasks
 
 ROOT = Path(__file__).resolve().parent.parent
 # Every task is tasks/<group>/<task>.
@@ -367,16 +368,8 @@ def check_task(task_dir: Path) -> list[str]:
     return problems + text_problems(task_dir) + meta_problems(task_dir)
 
 
-
-def wanted(selected: list[str]) -> set[str]:
-    """The tasks asked for, as <group>/<task>, whether given with or without tasks/ in front."""
-    return {name.strip("/").removeprefix("tasks/") for name in selected}
-
-
 def main(selected: list[str]) -> int:
-    tasks = sorted(path.parent for path in TASKS.glob("*/*/task.toml"))
-    if selected:
-        tasks = [task for task in tasks if f"{task.parent.name}/{task.name}" in wanted(selected)]
+    tasks = select_tasks(TASKS, selected)
     total = 0
     for task_dir in tasks:
         problems = check_task(task_dir)
